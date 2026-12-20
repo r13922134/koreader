@@ -962,6 +962,7 @@ function ReaderFooter:resetLayout(force_reset)
         self.progress_bar:setHeight(bar_height)
     end
 
+    self.footer_content.padding_top = self.progress_bar:getInitialMarkerTopOffset()
     self.horizontal_group:resetLayout()
     self.footer_positioner.dimen.w = new_screen_width
     self.footer_positioner.dimen.h = new_screen_height
@@ -1379,7 +1380,7 @@ function ReaderFooter:addToMainMenu(menu_items)
                 callback = function()
                     self.settings.initial_marker = not self.settings.initial_marker
                     self.progress_bar.initial_pos_marker = self.settings.initial_marker
-                    self:refreshFooter(true)
+                    self:refreshFooter(true, true)
                 end,
             },
             {

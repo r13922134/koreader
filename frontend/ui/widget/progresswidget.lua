@@ -109,6 +109,13 @@ function ProgressWidget:getSize()
     return { w = self.width, h = self.height }
 end
 
+function ProgressWidget:getInitialMarkerTopOffset()
+    if self.initial_pos_marker and self.height and self.height <= INITIAL_MARKER_HEIGHT_THRESHOLD then
+        return Math.round(self.height * (1/6))
+    end
+    return 0
+end
+
 function ProgressWidget:paintTo(bb, x, y)
     local my_size = self:getSize()
     if not self.dimen then
@@ -199,7 +206,7 @@ function ProgressWidget:paintTo(bb, x, y)
             end
             if self.height <= INITIAL_MARKER_HEIGHT_THRESHOLD then
                 icon_x = Math.round(marker_x - self.height * (1/4))
-                icon_y = y - Math.round(self.height * (1/6))
+                icon_y = y - self:getInitialMarkerTopOffset()
             else
                 icon_x = Math.round(marker_x - self.height * (1/2))
                 icon_y = y

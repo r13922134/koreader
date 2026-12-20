@@ -347,6 +347,35 @@ describe("Readerfooter module", function()
         assert.are.same(nil, footer.progress_bar.ticks)
     end)
 
+    it("should repaint the entire initial position marker when switching to chapter progress", function()
+        G_reader_settings:saveSetting("reader_footer_mode", 1)
+        local settings = G_reader_settings:readSetting("footer")
+        settings.progress_bar_position = "above"
+        settings.progress_style_thin = false
+        settings.progress_style_thick_height = 12
+        settings.bottom_horizontal_separator = false
+        settings.initial_marker = true
+
+        readerui = ReaderUI:new{
+            dimen = Screen:getSize(),
+            document = DocumentRegistry:openDocument(sample_epub),
+        }
+        local footer = readerui.view.footer
+        local progress_bar = footer.progress_bar
+        footer:onPageUpdate(10)
+        footer:onPageUpdate(100)
+        local marker = progress_bar.initial_pos_icon
+        local paint_marker = spy.on(marker, "paintTo")
+        footer:paintTo(Screen.bb, 0, 0)
+        assert.spy(paint_marker).was.called(1)
+        local marker_y = paint_marker.calls[1].vals[4]
+        paint_marker:revert()
+
+        footer:onToggleChapterProgressBar()
+        assert.equals(-1, progress_bar.initial_percentage)
+        assert.is_true(footer.footer_content.dimen.y <= marker_y)
+    end)
+
     it("should not crash with paging documents in scroll mode", function()
         G_reader_settings:saveSetting("reader_footer_mode", 1)
         local ReaderView = require("apps/reader/modules/readerview")
